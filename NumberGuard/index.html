@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NumberGuard &ndash; Barcode &amp; Number Validator Lab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("numberguard_theme_v1");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } else {
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
+        }
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-topbar">
+      <button type="button" class="icon-btn" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <img src="assets/logo.svg" alt="NumberGuard Logo" class="brand-logo-sm">
+        <span>NumberGuard</span>
+      </div>
+      <button type="button" class="theme-toggle-btn theme-toggle-compact" id="mobileThemeToggle" aria-label="Toggle color theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand-wrap" data-navigate="dashboard">
+          <img src="assets/logo.svg" alt="NumberGuard Logo" class="brand-logo">
+          <div class="brand-text">
+            <span class="brand-title">NumberGuard</span>
+            <span class="brand-subtitle">Validator Lab</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <!-- Group: Overview -->
+        <div class="nav-group" data-group="overview">
+          <button type="button" class="nav-group-toggle" aria-expanded="true" aria-controls="group-overview">
+            <span>Overview</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items" id="group-overview">
+            <button type="button" class="nav-item active" data-section="dashboard" title="Dashboard">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+                <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+                <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+              </svg>
+              <span class="nav-label">Dashboard</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group: Validators -->
+        <div class="nav-group" data-group="validators">
+          <button type="button" class="nav-group-toggle" aria-expanded="true" aria-controls="group-validators">
+            <span>Validators</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items" id="group-validators">
+            <button type="button" class="nav-item" data-section="barcode" title="Barcode Validator">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"></path>
+              </svg>
+              <span class="nav-label">Barcode Validator</span>
+            </button>
+            <button type="button" class="nav-item" data-section="card" title="Card Validator">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+                <line x1="6" y1="15" x2="10" y2="15"></line>
+              </svg>
+              <span class="nav-label">Card Validator</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group: Experiments & Data -->
+        <div class="nav-group" data-group="experiments">
+          <button type="button" class="nav-group-toggle" aria-expanded="true" aria-controls="group-experiments">
+            <span>Experiments &amp; Data</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items" id="group-experiments">
+            <button type="button" class="nav-item" data-section="simulator" title="Error Simulator">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+              <span class="nav-label">Error Simulator</span>
+            </button>
+            <button type="button" class="nav-item" data-section="reports" title="Reports & Statistics">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span class="nav-label">Reports &amp; Statistics</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group: Learn -->
+        <div class="nav-group" data-group="learn">
+          <button type="button" class="nav-group-toggle" aria-expanded="true" aria-controls="group-learn">
+            <span>Learn</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="nav-group-items" id="group-learn">
+            <button type="button" class="nav-item" data-section="learn" title="Learn & Explore">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <span class="nav-label">Learn &amp; Explore</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Compact ChatGPT-inspired Profile Section -->
+      <div class="sidebar-profile-wrap">
+        <div class="profile-popover" id="profilePopover" hidden role="menu" aria-label="Profile options">
+          <button type="button" class="popover-item" id="popoverThemeBtn" role="menuitem">
+            <span>Switch Theme</span>
+            <span class="popover-meta" id="popoverThemeLabel">Dark</span>
+          </button>
+          <button type="button" class="popover-item" data-navigate="reports" role="menuitem">
+            <span>Lab Preferences &amp; Reports</span>
+          </button>
+          <button type="button" class="popover-item" data-navigate="learn" role="menuitem">
+            <span>Privacy &amp; Limitations</span>
+          </button>
+        </div>
+
+        <button type="button" class="profile-trigger" id="profileTrigger" aria-expanded="false" aria-controls="profilePopover">
+          <span class="profile-avatar" aria-hidden="true">PC</span>
+          <span class="profile-meta">
+            <span class="profile-name">NumberGuard Creator</span>
+            <span class="profile-role">Local Lab Workspace</span>
+          </span>
+          <svg class="profile-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+            <circle cx="5" cy="12" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace-column">
+      <!-- Top Utility Header -->
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <span class="topbar-crumb">NumberGuard</span>
+          <span class="topbar-sep" aria-hidden="true">/</span>
+          <span class="topbar-page-title" id="topbarPageTitle">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="theme-toggle-btn" id="desktopThemeToggle" aria-label="Toggle Day and Night mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="theme-toggle-label" id="themeToggleLabel">Night Mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="mainContent">
+
+        <!-- 1. DASHBOARD -->
+        <section id="section-dashboard" class="view-section active" aria-labelledby="dashHeading">
+          <div class="hero-panel surface-elevated">
+            <div class="hero-content">
+              <span class="eyebrow-pill">Barcode &amp; Number Validator Lab</span>
+              <h1 id="dashHeading" class="hero-title">Verify check digits, inspect card formats, and test typing errors.</h1>
+              <p class="hero-description">
+                NumberGuard is an interactive check-digit verification lab. Validate EAN-13 and UPC-A barcodes,
+                check Visa, Mastercard, and American Express formatting with the Luhn algorithm, and experiment with
+                mistakes that check digits catch&mdash;or miss.
+              </p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" data-navigate="barcode">
+                  <span>Open Barcode Validator</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+                <button type="button" class="btn btn-outline" data-navigate="learn">
+                  Read Lab Guide
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-visual">
+              <div class="digit-preview-box">
+                <div class="digit-preview-head">
+                  <span>EAN-13 Structure</span>
+                  <span class="status-tag tag-valid">Check Digit: 1</span>
+                </div>
+                <div class="digit-demo-strip" aria-hidden="true">
+                  <span class="d-chip">4</span>
+                  <span class="d-chip">0</span>
+                  <span class="d-chip">0</span>
+                  <span class="d-chip">6</span>
+                  <span class="d-chip">3</span>
+                  <span class="d-chip">8</span>
+                  <span class="d-chip">1</span>
+                  <span class="d-chip">3</span>
+                  <span class="d-chip">3</span>
+                  <span class="d-chip">3</span>
+                  <span class="d-chip">9</span>
+                  <span class="d-chip">3</span>
+                  <span class="d-chip d-check">1</span>
+                </div>
+                <div class="digit-demo-legend">
+                  <span>12 payload digits (weights 1 &amp; 3)</span>
+                  <span class="legend-accent">Final check digit</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Core Modules Quick Access -->
+          <div class="section-subheader">
+            <div>
+              <h2>Core Modules</h2>
+              <p>Select a workspace tool to validate numbers or run an experiment</p>
+            </div>
+          </div>
+
+          <div class="quick-grid">
+            <article class="quick-card">
+              <div class="quick-icon icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"></path>
+                </svg>
+              </div>
+              <h3>Barcode Validator</h3>
+              <p>Verify EAN-13 (13 digits) and UPC-A (12 digits) barcodes with on-demand step-by-step calculations.</p>
+              <button type="button" class="btn btn-outline btn-sm" data-navigate="barcode">Launch Validator</button>
+            </article>
+
+            <article class="quick-card">
+              <div class="quick-icon icon-teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </div>
+              <h3>Card Validator</h3>
+              <p>Check Visa, Mastercard, and American Express prefix, length, and Luhn checksum rules safely.</p>
+              <button type="button" class="btn btn-outline btn-sm" data-navigate="card">Launch Validator</button>
+            </article>
+
+            <article class="quick-card">
+              <div class="quick-icon icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                </svg>
+              </div>
+              <h3>Error Simulator</h3>
+              <p>Simulate single-digit typos, digit swaps, and multi-digit changes to see why errors get caught or missed.</p>
+              <button type="button" class="btn btn-outline btn-sm" data-navigate="simulator">Run Experiment</button>
+            </article>
+
+            <article class="quick-card">
+              <div class="quick-icon icon-indigo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </div>
+              <h3>Learn &amp; Explore</h3>
+              <p>Understand check-digit math, Luhn formatting, privacy boundaries, and interactive digit edits.</p>
+              <button type="button" class="btn btn-outline btn-sm" data-navigate="learn">Open Guide</button>
+            </article>
+          </div>
+
+          <!-- Real Validation Statistics + Recent Activity -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3>Workspace Activity</h3>
+                <p class="muted-text">Calculated from your local browser history (card numbers are never saved)</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-navigate="reports">View Reports &amp; Charts</button>
+            </div>
+
+            <div class="dash-stats-row">
+              <div class="stat-pill">
+                <span class="stat-label">Recorded Runs</span>
+                <strong class="stat-val" id="dashTotalCount">0</strong>
+              </div>
+              <div class="stat-pill stat-pill-valid">
+                <span class="stat-label">Valid Results</span>
+                <strong class="stat-val" id="dashValidCount">0</strong>
+              </div>
+              <div class="stat-pill stat-pill-invalid">
+                <span class="stat-label">Invalid Results</span>
+                <strong class="stat-val" id="dashInvalidCount">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Experiments</span>
+                <strong class="stat-val" id="dashExperimentCount">0</strong>
+              </div>
+            </div>
+
+            <div id="dashRecentList" class="recent-list"></div>
+          </div>
+        </section>
+
+        <!-- 2. BARCODE VALIDATOR -->
+        <section id="section-barcode" class="view-section" aria-labelledby="barcodeHeading">
+          <div class="page-header surface-elevated">
+            <div>
+              <span class="eyebrow-pill">GS1 Modulo-10 Validation</span>
+              <h1 id="barcodeHeading">Barcode Validator</h1>
+              <p>Validate <strong>EAN-13</strong> and <strong>UPC-A</strong> barcodes with instant feedback and on-demand step-by-step math.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="segmented-control" role="tablist" aria-label="Barcode Format">
+              <button type="button" class="segment-btn active" data-barcode-type="EAN-13" role="tab" aria-selected="true">
+                EAN-13 (13 digits)
+              </button>
+              <button type="button" class="segment-btn" data-barcode-type="UPC-A" role="tab" aria-selected="false">
+                UPC-A (12 digits)
+              </button>
+            </div>
+
+            <form id="barcodeForm" class="validator-form" novalidate>
+              <div class="label-row">
+                <label for="barcodeInput" class="input-label">
+                  Enter <span id="barcodeFormatLabel">EAN-13</span> Number
+                </label>
+                <span class="digit-counter" id="barcodeDigitCounter">0 / 13 digits</span>
+              </div>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="barcodeInput"
+                  class="text-input mono-input"
+                  placeholder="e.g. 4006381333931"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="24"
+                >
+                <button type="submit" class="btn btn-primary">Validate</button>
+                <button type="button" class="btn btn-outline" id="barcodeResetBtn">Reset</button>
+              </div>
+              <div class="sample-bar">
+                <span class="sample-label">Examples:</span>
+                <button type="button" class="chip-btn" id="barcodeSampleValid">Valid Example</button>
+                <button type="button" class="chip-btn" id="barcodeSampleValidAlt">Valid Example #2</button>
+                <button type="button" class="chip-btn" id="barcodeSampleInvalid">Invalid Check Digit</button>
+              </div>
+            </form>
+
+            <div id="barcodeFeedback" class="result-area" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- 3. CARD VALIDATOR -->
+        <section id="section-card" class="view-section" aria-labelledby="cardHeading">
+          <div class="page-header surface-elevated">
+            <div>
+              <span class="eyebrow-pill">Network Profile + Luhn Mod-10</span>
+              <h1 id="cardHeading">Card Validator</h1>
+              <p>Validate network prefix, supported length, and Luhn checksum for synthetic test card numbers.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="input-label">1. Select Card Network Profile</div>
+            <div class="network-profile-grid" role="radiogroup" aria-label="Card Network Profile">
+              <button type="button" class="network-card active" data-card-network="visa" role="radio" aria-checked="true">
+                <div class="network-card-top">
+                  <strong>Visa</strong>
+                  <span class="network-badge">Prefix: 4</span>
+                </div>
+                <span>Lengths: 13, 16, or 19 digits</span>
+              </button>
+
+              <button type="button" class="network-card" data-card-network="mastercard" role="radio" aria-checked="false">
+                <div class="network-card-top">
+                  <strong>Mastercard</strong>
+                  <span class="network-badge">51&ndash;55 / 2221&ndash;2720</span>
+                </div>
+                <span>Length: 16 digits</span>
+              </button>
+
+              <button type="button" class="network-card" data-card-network="amex" role="radio" aria-checked="false">
+                <div class="network-card-top">
+                  <strong>American Express</strong>
+                  <span class="network-badge">34 or 37</span>
+                </div>
+                <span>Length: 15 digits</span>
+              </button>
+            </div>
+
+            <div class="network-info-strip" id="cardNetworkExplainer"></div>
+
+            <form id="cardForm" class="validator-form" novalidate>
+              <div class="label-row">
+                <label for="cardInput" class="input-label">
+                  2. Enter Synthetic / Test Card Number (spaces or hyphens optional)
+                </label>
+                <span class="digit-counter" id="cardDigitCounter">0 digits</span>
+              </div>
+              <div class="input-row">
+                <input
+                  type="text"
+                  id="cardInput"
+                  class="text-input mono-input"
+                  placeholder="e.g. 4111 1111 1111 1111"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="28"
+                >
+                <button type="submit" class="btn btn-primary">Validate Card Format</button>
+                <button type="button" class="btn btn-outline" id="cardResetBtn">Reset</button>
+              </div>
+              <div class="sample-bar" id="cardSampleBar"></div>
+            </form>
+
+            <div class="inline-info-note" role="note">
+              <svg class="inline-info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>
+                <strong>Test Numbers Only &bull; Mathematical Check Only:</strong>
+                Visa, Mastercard, and American Express all share the same <strong>Luhn (Mod-10)</strong> checksum formula&mdash;only
+                their prefix ranges and digit lengths differ. Passing validation does <em>not</em> verify card ownership, funds, or payment authorization.
+                Card numbers are <strong>never saved</strong> to LocalStorage or sent anywhere.
+              </span>
+            </div>
+
+            <div id="cardFeedback" class="result-area" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- 4. ERROR SIMULATOR -->
+        <section id="section-simulator" class="view-section" aria-labelledby="simHeading">
+          <div class="page-header surface-elevated">
+            <div>
+              <span class="eyebrow-pill">Controlled Error Experiments</span>
+              <h1 id="simHeading">Error Simulator</h1>
+              <p>Inject realistic typing mistakes and inspect step-by-step why a check digit catches or misses them.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sim-controls-top">
+              <div class="control-group">
+                <label for="simAlgorithm" class="input-label">1. Select Algorithm</label>
+                <select id="simAlgorithm" class="select-input">
+                  <option value="EAN-13">EAN-13 Barcode (13 digits)</option>
+                  <option value="UPC-A">UPC-A Barcode (12 digits)</option>
+                  <option value="LUHN">Luhn Test Card (16 digits)</option>
+                </select>
+              </div>
+
+              <div class="control-group flex-grow">
+                <label for="simBaseInput" class="input-label">2. Base Valid Number</label>
+                <div class="input-row">
+                  <input type="text" id="simBaseInput" class="text-input mono-input" autocomplete="off">
+                  <button type="button" class="btn btn-outline" id="simGenerateBtn">Generate Valid</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-type-bar">
+              <span class="input-label">3. Choose Experiment Type</span>
+              <div class="segmented-control" role="tablist" aria-label="Simulation Error Type">
+                <button type="button" class="segment-btn active" data-error-type="single" role="tab" aria-selected="true">Single Digit Change</button>
+                <button type="button" class="segment-btn" data-error-type="swap" role="tab" aria-selected="false">Swap Two Digits</button>
+                <button type="button" class="segment-btn" data-error-type="multiple" role="tab" aria-selected="false">Multiple Digit Changes</button>
+              </div>
+            </div>
+
+            <div class="sim-action-panel">
+              <div class="sim-auto-actions">
+                <button type="button" class="btn btn-primary" id="simAutoRunBtn">Auto-Simulate Error</button>
+                <button type="button" class="btn btn-teal" id="simUndetectedDemoBtn">Load Undetected Error Case</button>
+                <button type="button" class="btn btn-outline" id="simResetBtn">Reset</button>
+              </div>
+              <div id="simManualControls" class="sim-manual-controls"></div>
+            </div>
+
+            <div id="simComparisonArea" class="sim-comparison-area" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- 5. REPORTS & STATISTICS -->
+        <section id="section-reports" class="view-section" aria-labelledby="reportsHeading">
+          <div class="page-header surface-elevated">
+            <div>
+              <span class="eyebrow-pill">Analytics &amp; Local Storage</span>
+              <h1 id="reportsHeading">Reports &amp; Statistics</h1>
+              <p>Live metrics, interactive filters, and history calculated exclusively from your browser records.</p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" class="btn btn-danger-outline" id="clearHistoryBtn">Clear History</button>
+            </div>
+          </div>
+
+          <!-- Confirmation Banner (hidden until Clear History is clicked) -->
+          <div id="clearConfirmBox" class="confirm-banner" hidden role="alertdialog" aria-labelledby="confirmTitle">
+            <div>
+              <strong id="confirmTitle">Clear all recorded validation &amp; experiment history?</strong>
+              <p class="muted-text">This removes all stored history items from LocalStorage. Your theme and lab preferences will remain intact.</p>
+            </div>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="confirmClearCancel">Cancel</button>
+              <button type="button" class="btn btn-danger btn-sm" id="confirmClearProceed">Yes, Clear History</button>
+            </div>
+          </div>
+
+          <!-- Summary Metric Cards -->
+          <div class="stats-grid-4">
+            <div class="stat-card">
+              <span class="stat-title">Total Records</span>
+              <strong class="stat-big" id="repTotalCount">0</strong>
+              <span class="stat-sub">Validations + experiments</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Valid Outcomes</span>
+              <strong class="stat-big text-valid" id="repValidCount">0</strong>
+              <span class="stat-sub" id="repValidPct">0% pass rate</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Invalid Outcomes</span>
+              <strong class="stat-big text-invalid" id="repInvalidCount">0</strong>
+              <span class="stat-sub" id="repInvalidPct">0% failed checks</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-title">Simulator Runs</span>
+              <strong class="stat-big text-accent" id="repExperimentCount">0</strong>
+              <span class="stat-sub">Error simulation tests</span>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid-two-col">
+            <div class="card">
+              <h3>Outcome Ratio</h3>
+              <p class="muted-text">Valid vs. Invalid across all recorded checks</p>
+              <div id="repRatioChart" class="chart-box"></div>
+            </div>
+
+            <div class="card">
+              <h3>Algorithm &amp; Profile Breakdown</h3>
+              <p class="muted-text">Distribution by validator or network profile</p>
+              <div id="repCategoryBreakdown" class="category-bars"></div>
+            </div>
+          </div>
+
+          <!-- Preferences & Privacy -->
+          <div class="grid-two-col">
+            <div class="card">
+              <h3>Lab Preferences</h3>
+              <p class="muted-text">Saved locally in your browser via LocalStorage.</p>
+              <label class="toggle-row">
+                <input type="checkbox" id="prefRememberTab">
+                <span>Remember my last visited section after refresh</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="prefRecordExperiments">
+                <span>Log Error Simulator experiments to history</span>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3>What Is Stored Locally?</h3>
+              <p class="muted-text">
+                NumberGuard stores only your theme choice, preference toggles, and non-sensitive run metadata
+                (timestamp, record type, algorithm/network label, valid/invalid outcome, and barcode values).
+                <strong>Full card numbers are never stored or transmitted.</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Filterable History Table -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3>Recorded History</h3>
+                <p class="muted-text">Filter by algorithm, outcome, record type, or date</p>
+              </div>
+              <span class="muted-text" id="repFilteredCount">0 shown</span>
+            </div>
+
+            <div class="filter-bar">
+              <div class="filter-field">
+                <label for="filterAlgorithm">Algorithm</label>
+                <select id="filterAlgorithm" class="select-input select-sm">
+                  <option value="all">All Algorithms</option>
+                  <option value="EAN-13">EAN-13</option>
+                  <option value="UPC-A">UPC-A</option>
+                  <option value="Visa">Visa</option>
+                  <option value="Mastercard">Mastercard</option>
+                  <option value="American Express">American Express</option>
+                  <option value="Luhn">Luhn (Simulator)</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filterResult">Result</label>
+                <select id="filterResult" class="select-input select-sm">
+                  <option value="all">All Results</option>
+                  <option value="valid">Valid</option>
+                  <option value="invalid">Invalid</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filterRecordType">Record Type</label>
+                <select id="filterRecordType" class="select-input select-sm">
+                  <option value="all">All Types</option>
+                  <option value="validation">Validation</option>
+                  <option value="experiment">Experiment</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="filterDateRange">Date</label>
+                <select id="filterDateRange" class="select-input select-sm">
+                  <option value="all">All Time</option>
+                  <option value="today">Today</option>
+                  <option value="7days">Last 7 Days</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="filterResetBtn">Reset Filters</button>
+              </div>
+            </div>
+
+            <div id="repHistoryContainer"></div>
+          </div>
+        </section>
+
+        <!-- 6. LEARN & EXPLORE -->
+        <section id="section-learn" class="view-section" aria-labelledby="learnHeading">
+          <div class="page-header surface-elevated">
+            <div>
+              <span class="eyebrow-pill">Documentation &amp; Live Explorer</span>
+              <h1 id="learnHeading">Learn &amp; Explore</h1>
+              <p>Understand how each NumberGuard module works, the check-digit formulas behind them, and their limits.</p>
+            </div>
+          </div>
+
+          <!-- Purpose & Workflow -->
+          <div class="card">
+            <h3>How NumberGuard Works</h3>
+            <p>
+              NumberGuard demonstrates how structured identifiers use a trailing <strong>check digit</strong> to catch
+              transcription and scanning mistakes before data is accepted.
+            </p>
+            <div class="workflow-steps">
+              <div class="workflow-step">
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Validate Format &amp; Checksum</strong>
+                  <p>Use <em>Barcode Validator</em> for EAN-13/UPC-A or <em>Card Validator</em> for Visa, Mastercard, and American Express formatting.</p>
+                </div>
+              </div>
+              <div class="workflow-step">
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Inspect the Math</strong>
+                  <p>Click <em>View Calculation</em> after any validation to review each digit weight, product, and modulo-10 check.</p>
+                </div>
+              </div>
+              <div class="workflow-step">
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Test Failure Cases</strong>
+                  <p>Open <em>Error Simulator</em> to compare single-digit typos, swapped digits, and cancelling edits side by side.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Digit Explorer (Preserved Core Feature) -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <span class="eyebrow-pill">Interactive Formula Explorer</span>
+                <h3>Inspect Live Check-Digit Math</h3>
+                <p class="muted-text">Change any digit below to see how weights and the Modulo-10 checksum react immediately.</p>
+              </div>
+              <select id="learnFormatSelect" class="select-input select-sm" aria-label="Choose interactive example format">
+                <option value="EAN-13">EAN-13 (Weights 1 &amp; 3)</option>
+                <option value="UPC-A">UPC-A (Weights 3 &amp; 1)</option>
+                <option value="LUHN">Luhn (Double Every 2nd Right-to-Left)</option>
+              </select>
+            </div>
+            <div id="learnInteractiveArea"></div>
+          </div>
+
+          <!-- Algorithm & Module Cards -->
+          <div class="learn-cards-grid">
+            <article class="card">
+              <span class="eyebrow-pill">Retail Barcodes</span>
+              <h3>EAN-13 &amp; UPC-A Validation</h3>
+              <p>EAN-13 consists of 12 data digits followed by 1 check digit (UPC-A uses 11 data digits + 1 check digit).</p>
+              <ol class="step-list">
+                <li>Multiply each data digit from left to right by alternating weights: <code>1, 3, 1, 3, ...</code> for EAN-13 (or <code>3, 1, 3, 1, ...</code> for UPC-A).</li>
+                <li>Sum all products together.</li>
+                <li>Compute <code>Check Digit = (10 - (Sum mod 10)) mod 10</code>.</li>
+              </ol>
+              <div class="mini-example">
+                <strong>Worked Example:</strong> <code>4006381333931</code> &rarr; Weighted sum = <code>89</code> &rarr; <code>(10 - 9) mod 10 = 1</code>.
+              </div>
+            </article>
+
+            <article class="card">
+              <span class="eyebrow-pill">Payment Card Formatting</span>
+              <h3>Card Profiles &amp; the Luhn Algorithm</h3>
+              <p>Visa, Mastercard, and American Express all use the same <strong>Luhn (Mod-10)</strong> checksum; they differ only in prefix ranges and lengths:</p>
+              <ul class="step-list">
+                <li><strong>Visa:</strong> Starts with <code>4</code> (13, 16, or 19 digits)</li>
+                <li><strong>Mastercard:</strong> Starts with <code>51&ndash;55</code> or <code>2221&ndash;2720</code> (16 digits)</li>
+                <li><strong>American Express:</strong> Starts with <code>34</code> or <code>37</code> (15 digits)</li>
+              </ul>
+              <p class="muted-text">Moving right to left, double every second digit (subtract 9 if above 9) and sum all values. A valid sequence sums to a multiple of 10.</p>
+            </article>
+
+            <article class="card">
+              <span class="eyebrow-pill">Error Analysis</span>
+              <h3>Why Some Errors Slip Past Check Digits</h3>
+              <p>All Modulo-10 algorithms catch <strong>100% of single-digit typos</strong> because every weight (<code>1, 3</code>) shares no common factor with <code>10</code>.</p>
+              <p>However, check digits have mathematical blind spots:</p>
+              <ul class="step-list">
+                <li><strong>EAN-13 / UPC-A Adjacent Swaps:</strong> Swapping two adjacent digits that differ by <code>5</code> (such as <code>1</code> and <code>6</code>) changes the weighted sum by <code>2 &times; 5 = 10</code>, leaving <code>Sum mod 10</code> unchanged.</li>
+                <li><strong>Luhn 0 &amp; 9 Swap:</strong> Doubling <code>0</code> gives <code>0</code>, and doubling <code>9</code> gives <code>18 &rarr; 9</code>, so swapping <code>0</code> and <code>9</code> is never detected.</li>
+                <li><strong>Cancelling Edits:</strong> Two errors whose changes add up to a multiple of 10 cancel out.</li>
+              </ul>
+            </article>
+
+            <article class="card">
+              <span class="eyebrow-pill">Privacy &amp; Limitations</span>
+              <h3>Reports, LocalStorage &amp; Scope Limits</h3>
+              <p>
+                Reports and preferences are stored strictly inside your browser's <code>localStorage</code>. Validation runs
+                are separated from Error Simulator experiments so your statistics stay accurate.
+              </p>
+              <ul class="step-list">
+                <li><strong>Zero Card Persistence:</strong> Card numbers are validated in memory only and never saved to LocalStorage.</li>
+                <li><strong>Format Only:</strong> A valid check digit does not mean an active bank account, available funds, or a registered retail product.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/history.js"></script>
+  <script src="js/barcode.js"></script>
+  <script src="js/luhn.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

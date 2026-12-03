@@ -1,0 +1,151 @@
+/* ==========================================================================
+   NumberGuard – Responsive Rules (Laptop, Tablet, Mobile)
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .quick-grid,
+  .stats-grid-4,
+  .dash-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--bg-sidebar);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 25;
+  }
+
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .theme-toggle-compact {
+    padding: 7px 9px;
+  }
+
+  .workspace-topbar {
+    display: none;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar-width) !important;
+    transform: translateX(-100%);
+    transition: transform 0.24s ease;
+    z-index: 40;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
+  }
+
+  .app-shell.sidebar-collapsed .brand-text,
+  .app-shell.sidebar-collapsed .nav-group-toggle,
+  .app-shell.sidebar-collapsed .nav-label,
+  .app-shell.sidebar-collapsed .profile-meta,
+  .app-shell.sidebar-collapsed .profile-dots {
+    display: flex;
+  }
+
+  .app-shell.sidebar-collapsed .nav-item {
+    justify-content: flex-start;
+    padding: 9px 10px;
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 15, 28, 0.55);
+    z-index: 35;
+  }
+
+  .main-content {
+    padding: 18px 16px 36px;
+  }
+
+  .grid-two-col,
+  .learn-cards-grid,
+  .sim-side-grid,
+  .network-profile-grid,
+  .workflow-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .quick-grid,
+  .stats-grid-4,
+  .dash-stats-row {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-panel {
+    padding: 20px 18px;
+  }
+
+  .hero-title {
+    font-size: 1.38rem;
+  }
+
+  .page-header {
+    padding: 18px;
+  }
+
+  .card {
+    padding: 16px 18px;
+  }
+
+  .input-row {
+    flex-direction: column;
+  }
+
+  .input-row .btn {
+    width: 100%;
+  }
+
+  .segmented-control {
+    display: flex;
+    width: 100%;
+  }
+
+  .segment-btn {
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
